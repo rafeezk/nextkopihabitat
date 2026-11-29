@@ -4,6 +4,8 @@ import LocationPage from "./LocationPage";
 import CoffeePage from "./CoffeePage";
 import Footer from "../components/Footer";
 import { TextGenerateEffect } from "../components/text-generate-effect";
+import AboutUsPage from "./AboutPage";
+import FoodPage from "./FoodPage";
 
 export default function HomePage() {
   const words = "when life gives u coffee beans, \nmake an americano and latte to the good times.";
@@ -22,6 +24,8 @@ export default function HomePage() {
       <BeanPage />
       <LocationPage />
       <CoffeePage />
+      <AboutUsPage />
+      <FoodPage/>
       <Footer />
     </>
   );

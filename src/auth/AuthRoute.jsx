@@ -1,8 +1,34 @@
-import { Navigate, Outlet, useLocation } from "react-router-dom";
+
+import {
+  Navigate,
+  Outlet,
+  useLocation,
+} from "react-router-dom";
 import { useAuth } from "./AuthProvider";
 
 export default function AuthRoute() {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const location = useLocation();
-  return user ? <Outlet /> : <Navigate to="/login" replace state={{ path: location.pathname }} />;
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#F3F4F6] dark:bg-[#221f1f]">
+        <p className="text-gray-900 dark:text-white">
+          Memeriksa sesi login...
+        </p>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{ path: location.pathname }}
+      />
+    );
+  }
+
+  return <Outlet />;
 }
