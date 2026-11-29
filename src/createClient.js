@@ -1,16 +1,20 @@
 
 import { createClient } from "@supabase/supabase-js";
 
-// Membersihkan spasi dan newline dari ENV
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-  ?.trim();
+const supabaseUrl = String(
+  import.meta.env.VITE_SUPABASE_URL || ""
+)
+  .trim()
+  .replace(/[\r\n]/g, "")
+  .replace(/\/+$/, "");
 
-const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY
-  ?.trim();
+const supabaseKey = String(
+  import.meta.env.VITE_SUPABASE_ANON_KEY || ""
+).trim();
 
 if (!supabaseUrl || !supabaseKey) {
   throw new Error(
-    "VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY wajib diisi."
+    "Konfigurasi Supabase belum lengkap."
   );
 }
 
