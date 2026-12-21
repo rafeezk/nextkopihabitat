@@ -187,7 +187,7 @@ export default function Navbar({ transparent = false }) {
           className="font-bold text-lg md:text-xl italic"
         >
           {/* kopihabitat. */}
-          newlight.id
+          NewLight
         </Link>
       </div>
 
