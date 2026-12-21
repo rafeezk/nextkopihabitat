@@ -75,13 +75,6 @@ export default function BeanPage() {
         </p>
       )}
 
-      {/* LOADING */}
-      {loading && (
-        <div className="text-center py-16 text-gray-500 dark:text-gray-400">
-          Memuat biji kopi...
-        </div>
-      )}
-
       {/* DAFTAR CARD BIJI KOPI */}
       {!loading && !error && (
         <div

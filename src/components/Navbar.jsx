@@ -9,11 +9,14 @@ export default function Navbar({ transparent = false }) {
   const navigate = useNavigate();
 
   const [cartCount, setCartCount] = useState(0);
+
   const [darkMode, setDarkMode] = useState(() => {
     return localStorage.getItem("theme") !== "light";
   });
 
-  // MENERAPKAN LIGHT MODE DAN DARK MODE
+  // ==========================================
+  // LIGHT MODE DAN DARK MODE
+  // ==========================================
   useEffect(() => {
     const theme = darkMode ? "dark" : "light";
 
@@ -22,13 +25,11 @@ export default function Navbar({ transparent = false }) {
       theme
     );
 
-    // Sinkronisasi untuk class Tailwind dark:
     document.documentElement.classList.toggle(
       "dark",
       darkMode
     );
 
-    // Menghindari atribut tema lama di body
     document.body.removeAttribute("data-theme");
 
     localStorage.setItem("theme", theme);
@@ -38,47 +39,125 @@ export default function Navbar({ transparent = false }) {
     setDarkMode((previous) => !previous);
   }
 
-  // MENGAMBIL JUMLAH KERANJANG
+  // ==========================================
+  // MENGHITUNG CART COFFEE + FOOD
+  // ==========================================
   useEffect(() => {
-    if (!user) {
+    if (!user?.id) {
       setCartCount(0);
       return;
     }
 
     let active = true;
+    let requestId = 0;
 
     async function refreshCart() {
-      const { count, error } = await supabase
-        .from("coffeecart")
-        .select("*", {
-          count: "exact",
-          head: true,
-        })
-        .eq("id_user", user.id);
+      const currentRequest = ++requestId;
 
-      if (active && !error) {
-        setCartCount(count || 0);
+      const [coffeeResult, foodResult] = await Promise.all([
+        // Jumlah produk Coffee
+        supabase
+          .from("coffeecart")
+          .select("id", {
+            count: "exact",
+            head: true,
+          })
+          .eq("id_user", user.id),
+
+        // Jumlah produk Food
+        supabase
+          .from("foodcart")
+          .select("id", {
+            count: "exact",
+            head: true,
+          })
+          .eq("id_user", user.id),
+      ]);
+
+      if (!active || currentRequest !== requestId) {
+        return;
+      }
+
+      if (coffeeResult.error || foodResult.error) {
+        console.error(
+          "Gagal mengambil jumlah keranjang:",
+          coffeeResult.error || foodResult.error
+        );
+
+        return;
+      }
+
+      const coffeeCount = coffeeResult.count || 0;
+      const foodCount = foodResult.count || 0;
+
+      setCartCount(coffeeCount + foodCount);
+    }
+
+    function handleCartUpdate() {
+      void refreshCart();
+    }
+
+    // Ambil jumlah produk saat Navbar muncul
+    void refreshCart();
+
+    // Perbarui saat Coffee berubah
+    window.addEventListener(
+      "coffeecart:updated",
+      handleCartUpdate
+    );
+
+    // Perbarui saat Food berubah
+    window.addEventListener(
+      "foodcart:updated",
+      handleCartUpdate
+    );
+
+    // Perbarui ketika pengguna kembali ke browser
+    window.addEventListener(
+      "focus",
+      handleCartUpdate
+    );
+
+    function handleVisibilityChange() {
+      if (document.visibilityState === "visible") {
+        void refreshCart();
       }
     }
 
-    void refreshCart();
-
-    window.addEventListener(
-      "coffeecart:updated",
-      refreshCart
+    document.addEventListener(
+      "visibilitychange",
+      handleVisibilityChange
     );
 
     return () => {
       active = false;
+      requestId++;
 
       window.removeEventListener(
         "coffeecart:updated",
-        refreshCart
+        handleCartUpdate
+      );
+
+      window.removeEventListener(
+        "foodcart:updated",
+        handleCartUpdate
+      );
+
+      window.removeEventListener(
+        "focus",
+        handleCartUpdate
+      );
+
+      document.removeEventListener(
+        "visibilitychange",
+        handleVisibilityChange
       );
     };
   }, [user?.id]);
 
+  // ==========================================
   // LOGOUT
+  // ==========================================
   async function handleLogout() {
     const { error } = await logout();
 
@@ -107,7 +186,8 @@ export default function Navbar({ transparent = false }) {
           to="/"
           className="font-bold text-lg md:text-xl italic"
         >
-          kopihabitat.
+          {/* kopihabitat. */}
+          newlight.id
         </Link>
       </div>
 
@@ -159,7 +239,7 @@ export default function Navbar({ transparent = false }) {
             <Link
               to="/cart"
               title="Keranjang"
-              aria-label="Buka keranjang"
+              aria-label={`Buka keranjang, ${cartCount} produk`}
               className="btn btn-ghost btn-circle relative"
             >
               <svg
@@ -174,7 +254,7 @@ export default function Navbar({ transparent = false }) {
               </svg>
 
               <span className="badge badge-sm absolute -top-1 -right-1">
-                {cartCount}
+                {cartCount > 99 ? "99+" : cartCount}
               </span>
             </Link>
 

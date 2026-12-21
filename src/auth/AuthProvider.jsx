@@ -7,14 +7,28 @@ import {
   useRef,
   useState,
 } from "react";
-import { supabase } from "../createClient";
 
+import { supabase } from "../createClient";
+import LoadingScreen from "../components/LoadingScreen";
+
+// ========================================
+// AUTH CONTEXT
+// ========================================
 const AuthContext = createContext(null);
 
+// Durasi minimal loading dalam milidetik
+const MIN_LOADING_TIME = 2000;
+
+// ========================================
+// CUSTOM HOOK AUTH
+// ========================================
 export function useAuth() {
   return useContext(AuthContext);
 }
 
+// ========================================
+// AUTH PROVIDER
+// ========================================
 export default function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [username, setUsername] = useState("");
@@ -23,15 +37,32 @@ export default function AuthProvider({ children }) {
   const [avatarUrl, setAvatarUrl] = useState("");
   const [loading, setLoading] = useState(true);
 
+  // Mengontrol durasi minimal loading
+  const [minLoadingDone, setMinLoadingDone] = useState(false);
+
   const mountedRef = useRef(false);
   const revisionRef = useRef(0);
 
+  // ========================================
+  // DURASI MINIMAL LOADING
+  // ========================================
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setMinLoadingDone(true);
+    }, MIN_LOADING_TIME);
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  // ========================================
   // MEMUAT USER DAN PROFIL DARI SUPABASE
+  // ========================================
   const applyUser = useCallback(async (currentUser) => {
     const revision = ++revisionRef.current;
 
     if (!mountedRef.current) return;
 
+    // Jika user belum login
     if (!currentUser) {
       setUser(null);
       setUsername("");
@@ -42,6 +73,7 @@ export default function AuthProvider({ children }) {
       return;
     }
 
+    // Simpan user yang sedang login
     setUser(currentUser);
 
     try {
@@ -51,6 +83,7 @@ export default function AuthProvider({ children }) {
         .eq("id", currentUser.id)
         .maybeSingle();
 
+      // Hindari request lama mengubah state terbaru
       if (
         !mountedRef.current ||
         revision !== revisionRef.current
@@ -75,6 +108,7 @@ export default function AuthProvider({ children }) {
       setRole(data?.role || "user");
       setPhone(data?.phone || "");
       setAvatarUrl(data?.avatar_url || "");
+
     } catch (error) {
       if (
         !mountedRef.current ||
@@ -83,7 +117,10 @@ export default function AuthProvider({ children }) {
         return;
       }
 
-      console.error("Kesalahan memuat profil:", error);
+      console.error(
+        "Kesalahan memuat profil:",
+        error
+      );
 
       setUsername(
         currentUser.user_metadata?.username ||
@@ -94,6 +131,7 @@ export default function AuthProvider({ children }) {
       setRole("user");
       setPhone("");
       setAvatarUrl("");
+
     } finally {
       if (
         mountedRef.current &&
@@ -104,7 +142,9 @@ export default function AuthProvider({ children }) {
     }
   }, []);
 
-  // MENYINKRONKAN DATA SETELAH EDIT PROFILE
+  // ========================================
+  // REFRESH PROFILE SETELAH EDIT
+  // ========================================
   const refreshProfile = useCallback(async () => {
     const { data, error } = await supabase.auth.getUser();
 
@@ -113,6 +153,7 @@ export default function AuthProvider({ children }) {
         "Gagal memperbarui sesi user:",
         error.message
       );
+
       return { error };
     }
 
@@ -121,7 +162,9 @@ export default function AuthProvider({ children }) {
     return { error: null };
   }, [applyUser]);
 
+  // ========================================
   // MENDETEKSI PERUBAHAN AUTENTIKASI
+  // ========================================
   useEffect(() => {
     mountedRef.current = true;
 
@@ -134,7 +177,7 @@ export default function AuthProvider({ children }) {
             event === "SIGNED_OUT" ||
             event === "USER_UPDATED"
           ) {
-            // Query profil dijalankan di luar callback auth.
+            // Mengambil profil di luar callback auth
             setTimeout(() => {
               if (mountedRef.current) {
                 void applyUser(session?.user || null);
@@ -154,46 +197,41 @@ export default function AuthProvider({ children }) {
     return () => {
       mountedRef.current = false;
       revisionRef.current++;
+
       authListener.subscription.unsubscribe();
     };
   }, [applyUser]);
 
+  // ========================================
   // LOGOUT
+  // ========================================
   async function logout() {
     return await supabase.auth.signOut();
   }
 
+  // ========================================
+  // AUTH CONTEXT
+  // ========================================
+  const authValue = {
+    user,
+    username,
+    role,
+    phone,
+    avatarUrl,
+    loading,
+    auth: Boolean(user),
+    refreshProfile,
+    logout,
+  };
+
+  // ========================================
+  // LOADING SCREEN + PROVIDER
+  // ========================================
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        username,
-        role,
-        phone,
-        avatarUrl,
-        loading,
-        auth: Boolean(user),
-        refreshProfile,
-        logout,
-      }}
-    >
-      {loading ? (
-        <div
-          className="
-            min-h-screen
-            flex items-center justify-center
-            bg-[#F3F4F6]
-            dark:bg-[#221f1f]
-            text-gray-900
-            dark:text-white
-            transition-colors duration-300
-          "
-        >
-          <p>Memuat akun Kopi Habitat...</p>
-        </div>
-      ) : (
-        children
-      )}
+    <AuthContext.Provider value={authValue}>
+      {loading || !minLoadingDone
+        ? <LoadingScreen />
+        : children}
     </AuthContext.Provider>
   );
 }

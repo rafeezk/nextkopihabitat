@@ -1,6 +1,9 @@
 
 import { Route, Routes } from "react-router-dom";
 
+// ANIMASI TRANSISI HALAMAN
+import PageTransition from "./components/PageTransition";
+
 // HALAMAN UTAMA
 import HomePage from "./pages/HomePage";
 
@@ -14,7 +17,7 @@ import AuthRoute from "./auth/AuthRoute";
 import BeanDetail from "./pages/BeanDetail";
 import CoffeeDetail from "./pages/CoffeeDetail";
 
-// HALAMAN MAKANAN BARU
+// HALAMAN MAKANAN
 import FoodPage from "./pages/FoodPage";
 import FoodDetail from "./pages/FoodDetail";
 
@@ -26,53 +29,94 @@ import HistoryPage from "./pages/HistoryPage";
 import SettingPage from "./pages/SettingPage";
 
 // HALAMAN LAINNYA
-import AboutPage from "./pages/AboutPage";
-import ComingSoon from "./pages/ComingSoon";
+import AboutUs from "./pages/AboutUs";
+import PinLocation from "./pages/PinLocation";
 
 // HALAMAN ADMIN
 import ListData from "./admin/ListData";
 
+// ========================================
+// APP COMPONENT
+// ========================================
 export default function App() {
   return (
-    <Routes>
-      {/* HALAMAN PUBLIK */}
-      <Route path="/" element={<HomePage />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
+    <PageTransition>
+      <Routes>
+        {/* HALAMAN PUBLIK */}
+        <Route path="/" element={<HomePage />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
 
-      {/* DETAIL BIJI KOPI */}
-      <Route path="/detail/:id" element={<BeanDetail />} />
+        {/* DETAIL BIJI KOPI */}
+        <Route
+          path="/detail/:id"
+          element={<BeanDetail />}
+        />
 
-      {/* DETAIL MINUMAN KOPI */}
-      <Route
-        path="/coffee-detail/:id"
-        element={<CoffeeDetail />}
-      />
+        {/* DETAIL MINUMAN KOPI */}
+        <Route
+          path="/coffee-detail/:id"
+          element={<CoffeeDetail />}
+        />
 
-      {/* HALAMAN MAKANAN */}
-      <Route path="/food" element={<FoodPage />} />
-      <Route
-        path="/food-detail/:id"
-        element={<FoodDetail />}
-      />
+        {/* HALAMAN MAKANAN */}
+        <Route
+          path="/food"
+          element={<FoodPage />}
+        />
 
-      {/* HALAMAN LAINNYA */}
-      <Route path="/comingsoon" element={<ComingSoon />} />
-      <Route path="/about" element={<AboutPage />} />
+        <Route
+          path="/food-detail/:id"
+          element={<FoodDetail />}
+        />
 
-      {/* HALAMAN KHUSUS USER LOGIN */}
-      <Route element={<AuthRoute />}>
-        <Route path="/cart" element={<CartPage />} />
-        <Route path="/checkout" element={<CheckoutPage />} />
-        <Route path="/profile" element={<ProfilePage />} />
-        <Route path="/setting" element={<SettingPage />} />
-        <Route path="/history" element={<HistoryPage />} />
-      </Route>
+        {/* ABOUT US & LOCATION */}
+        <Route
+          path="/pinlocation"
+          element={<PinLocation />}
+        />
 
-      {/* HALAMAN KHUSUS ADMIN */}
-      <Route element={<AuthAdmin />}>
-        <Route path="/admin" element={<ListData />} />
-      </Route>
-    </Routes>
+        <Route
+          path="/aboutus"
+          element={<AboutUs />}
+        />
+
+        {/* HALAMAN USER LOGIN */}
+        <Route element={<AuthRoute />}>
+          <Route
+            path="/cart"
+            element={<CartPage />}
+          />
+
+          <Route
+            path="/checkout"
+            element={<CheckoutPage />}
+          />
+
+          <Route
+            path="/profile"
+            element={<ProfilePage />}
+          />
+
+          <Route
+            path="/setting"
+            element={<SettingPage />}
+          />
+
+          <Route
+            path="/history"
+            element={<HistoryPage />}
+          />
+        </Route>
+
+        {/* HALAMAN ADMIN */}
+        <Route element={<AuthAdmin />}>
+          <Route
+            path="/admin"
+            element={<ListData />}
+          />
+        </Route>
+      </Routes>
+    </PageTransition>
   );
 }

@@ -114,12 +114,6 @@ export default function CoffeeDetail() {
           transition-colors duration-300
         "
       >
-        {/* LOADING */}
-        {loading && (
-          <p className="text-gray-600 dark:text-gray-300 text-center">
-            Memuat detail kopi...
-          </p>
-        )}
 
         {/* ERROR */}
         {!loading && !coffee && (
@@ -192,7 +186,7 @@ export default function CoffeeDetail() {
                     font-semibold mb-3
                   "
                 >
-                  Kopi Habitat / Coffee
+                  NewLight / Coffee
                 </p>
 
                 {/* NAMA KOPI */}

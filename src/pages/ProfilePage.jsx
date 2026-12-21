@@ -162,7 +162,7 @@ export default function ProfilePage() {
   async function handleLogout() {
     const { isConfirmed } = await Swal.fire({
       title: "Yakin ingin logout?",
-      text: "Kamu akan keluar dari akun Kopi Habitat.",
+      text: "Kamu akan keluar dari akun NewLight.",
       icon: "question",
       showCancelButton: true,
       confirmButtonText: "Ya, Logout",
@@ -180,7 +180,7 @@ export default function ProfilePage() {
     }
   }
 
-  const displayName = profile?.username || username || "Pengguna Kopi Habitat";
+  const displayName = profile?.username || username || "Pengguna NewLight";
   const avatarSrc = resolveAvatar(profile?.avatar_url || avatarUrl);
   const secondaryButton = "h-11 flex items-center justify-center rounded-xl border border-gray-300 dark:border-white/20 font-semibold text-sm hover:bg-gray-100 dark:hover:bg-white/10 transition-colors duration-300";
 
@@ -189,7 +189,7 @@ export default function ProfilePage() {
       <div className="max-w-3xl mx-auto">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold">My Profile</h1>
-          <p className="text-gray-500 dark:text-gray-400 mt-2 text-sm">Informasi akun Kopi Habitat kamu.</p>
+          <p className="text-gray-500 dark:text-gray-400 mt-2 text-sm">Informasi akun NewLight kamu.</p>
         </div>
 
         <div className="bg-white dark:bg-[#292727] rounded-2xl overflow-hidden border border-gray-200 dark:border-white/10 shadow-xl transition-colors duration-300">
@@ -237,7 +237,7 @@ export default function ProfilePage() {
             </div>
           </div>
         </div>
-        <p className="text-center text-xs text-gray-500 mt-7">Kopi Habitat — Crafted with care.</p>
+        <p className="text-center text-xs text-gray-500 mt-7">NewLight — Crafted with care.</p>
       </div>
 
       {isEditing && (

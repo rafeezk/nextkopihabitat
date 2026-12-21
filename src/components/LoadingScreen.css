@@ -1,0 +1,47 @@
+
+/* Animasi khusus LoadingScreen Kopi Habitat */
+
+.kh-loading-text {
+  font-family: "Poppins", sans-serif;
+  font-size: clamp(30px, 6vw, 48px);
+  font-weight: 600;
+  font-style: italic;
+  letter-spacing: -1.5px;
+  line-height: 1.5;
+
+  background: linear-gradient(
+    110deg,
+    #76543a 0%,
+    #c9aa84 25%,
+    #fff0d5 50%,
+    #c9aa84 75%,
+    #76543a 100%
+  );
+
+  background-size: 250% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+
+  animation: kh-gradient 2.5s ease-in-out infinite;
+}
+
+@keyframes kh-gradient {
+  0% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kh-loading-text {
+    animation: none;
+  }
+}

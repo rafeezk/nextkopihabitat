@@ -43,7 +43,7 @@ header.sticky svg {
   @apply dark:text-white
 }
 #home {
-  background-image: url(/images/homebg.png);
+  background-image: url(/images/homebg2.png);
   background-size: cover;
   background-position: center;
 }

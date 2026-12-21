@@ -47,12 +47,15 @@ export default function FoodPage() {
       });
       if (dbError) throw dbError;
       window.dispatchEvent(new Event("foodcart:updated"));
-      await Swal.fire({
-        icon: "success",
-        title: "Berhasil!",
-        text: "Makanan tersimpan di keranjang makanan. Integrasi checkout makanan memerlukan pembaruan CartPage dan RPC checkout.",
-        confirmButtonColor: "#c9aa84",
-      });
+        await Swal.fire({
+          icon: "success",
+          title: "Berhasil!",
+          text: "Makanan berhasil ditambahkan ke keranjang.",
+          confirmButtonText: "OK",
+          confirmButtonColor: "#c9aa84",
+          timer: 1800,
+          timerProgressBar: true,
+        });
     } catch (err) {
       await Swal.fire({
         icon: "error",
@@ -94,7 +97,7 @@ export default function FoodPage() {
               </Link>
               <div className="flex flex-col flex-1 p-3 sm:p-4 text-black dark:text-white transition-colors duration-300">
                 <h3 className="text-sm sm:text-base font-bold leading-snug line-clamp-2 min-h-[40px]">{food.food_name}</h3>
-                <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-2 leading-relaxed line-clamp-2 min-h-[34px]">{food.food_description || "Menu makanan pilihan Kopi Habitat."}</p>
+                <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-2 leading-relaxed line-clamp-2 min-h-[34px]">{food.food_description || "Menu makanan pilihan NewLight"}</p>
                 <div className="mt-auto pt-3">
                   <p className="text-base sm:text-lg font-bold text-gray-900 dark:text-white">{toRupiah(food.food_price)}</p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">

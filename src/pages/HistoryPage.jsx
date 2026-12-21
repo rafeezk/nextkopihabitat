@@ -241,7 +241,7 @@ export default function HistoryPage() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5 mb-8">
           <div>
             <p className="text-xs uppercase tracking-[0.25em] text-[#967047] dark:text-[#c9aa84] font-semibold mb-3">
-              Kopi Habitat / Transactions
+              NewLight / Transactions
             </p>
 
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">
@@ -553,7 +553,7 @@ export default function HistoryPage() {
               <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-gray-200 dark:border-white/10 bg-white dark:bg-[#171717] px-5 py-4 transition-colors duration-300">
                 <div>
                   <p className="text-xs text-gray-500 dark:text-gray-400">
-                    Kopi Habitat / Pesanan #{selectedOrder.id}
+                    NewLight / Pesanan #{selectedOrder.id}
                   </p>
                   <h2 id="order-detail-title" className="text-xl font-bold">
                     Detail Pesanan
@@ -696,7 +696,7 @@ export default function HistoryPage() {
         )}
 
         <p className="text-center text-xs text-gray-500 dark:text-gray-400 mt-7">
-          Kopi Habitat — Transaction Records
+          NewLight — Transaction Records
         </p>
       </div>
     </main>

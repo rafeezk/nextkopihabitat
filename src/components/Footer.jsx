@@ -7,7 +7,7 @@ const Footer = () => {
     <>
       <footer className="footer footer-center p-10 bg-black text-primary-content">
         <aside>
-          <h2 className="text-5xl font-bold text-white italic mb-2">kopihabitat.</h2>
+          <h2 className="text-5xl font-bold text-white italic mb-2">newlight.id</h2>
           <p className="font-bold dark:text-gray-400">
             kopihabitat. Industries Ltd. <br />
             {/* Providing reliable tech since 1992 */}

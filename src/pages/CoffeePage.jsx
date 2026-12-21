@@ -137,13 +137,6 @@ export default function CoffeePage() {
         </p>
       )}
 
-      {/* LOADING */}
-      {loading && (
-        <div className="text-center py-16 text-gray-500">
-          Memuat menu kopi...
-        </div>
-      )}
-
       {/* DAFTAR CARD KOPI */}
       {!loading && !error && (
         <div
@@ -242,7 +235,7 @@ export default function CoffeePage() {
                   "
                 >
                   {coffee.coffee_description ||
-                    "Nikmati pilihan kopi spesial dari Kopi Habitat."}
+                    "Nikmati pilihan kopi spesial dari NewLight."}
                 </p>
 
                 {/* HARGA PRODUK */}

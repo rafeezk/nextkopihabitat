@@ -30,6 +30,10 @@ export default function CheckoutPage() {
     return Array.isArray(raw) ? [...new Set(raw.filter((n) => Number.isSafeInteger(Number(n)) && Number(n) > 0).map(Number))] : [];
   }, [location.state]);
 
+  const foodCartIds = useMemo(() => {
+    const raw = location.state?.foodCartIds;
+    return Array.isArray(raw) ? [...new Set(raw.filter((n) => Number.isSafeInteger(Number(n)) && Number(n) > 0).map(Number))] : [];
+  }, [location.state]);
   const [items, setItems] = useState([]);
   const [addresses, setAddresses] = useState([]);
   const [addressId, setAddressId] = useState("");
@@ -45,7 +49,7 @@ export default function CheckoutPage() {
   const [loadError, setLoadError] = useState("");
 
   const total = useMemo(
-    () => items.reduce((sum, item) => sum + Number(item.cart_total || 0) * Number(item.coffees?.coffee_price || 0), 0),
+    () => items.reduce((sum, item) => sum + Number(item.cart_total || 0) * item.price, 0),
     [items]
   );
   const deliveryFee = fulfillment === "delivery" ? DELIVERY_FEE : 0;
@@ -55,23 +59,31 @@ export default function CheckoutPage() {
   useEffect(() => {
     let alive = true;
     async function fetchCheckout() {
-      if (!user || cartIds.length === 0) {
+      if (!user || (cartIds.length === 0 && foodCartIds.length === 0)) {
         if (alive) setLoading(false);
         return;
       }
       setLoading(true);
-      const [cartResult, addressResult] = await Promise.all([
-        supabase.from("coffeecart")
-          .select("id, id_user, cart_total, coffees (id, coffee_name, coffee_price, images)")
-          .eq("id_user", user.id).in("id", cartIds).order("id"),
+      const [cartResult, foodResult, addressResult] = await Promise.all([
+        cartIds.length ? supabase.from("coffeecart")
+          .select("id, id_user, cart_total, coffees(id, coffee_name, coffee_price, images)")
+          .eq("id_user", user.id).in("id", cartIds).order("id")
+          : Promise.resolve({ data: [], error: null }),
+        foodCartIds.length ? supabase.from("foodcart")
+          .select("id, id_user, cart_total, foods(id, food_name, food_price, images, is_available)")
+          .eq("id_user", user.id).in("id", foodCartIds).order("id")
+          : Promise.resolve({ data: [], error: null }),
         supabase.from("customer_addresses")
           .select("*").eq("user_id", user.id).order("is_default", { ascending: false }).order("created_at", { ascending: false }),
       ]);
       if (!alive) return;
-      const problem = cartResult.error || addressResult.error;
+      const problem = cartResult.error || foodResult.error || addressResult.error;
       setLoadError(problem?.message || "");
-      const result = cartResult.data || [];
-      setItems(result);
+      const normalized = [
+        ...(cartResult.data || []).map((item) => ({ ...item, type: "coffee", name: item.coffees?.coffee_name, price: Number(item.coffees?.coffee_price || 0), images: item.coffees?.images, valid: !!item.coffees })),
+        ...(foodResult.data || []).map((item) => ({ ...item, type: "food", name: item.foods?.food_name, price: Number(item.foods?.food_price || 0), images: item.foods?.images, valid: !!item.foods && item.foods.is_available })),
+      ];
+      setItems(normalized);
       const saved = addressResult.data || [];
       setAddresses(saved);
       setAddressId((prev) => prev && saved.some((a) => String(a.id) === prev)
@@ -80,7 +92,7 @@ export default function CheckoutPage() {
     }
     void fetchCheckout();
     return () => { alive = false; };
-  }, [user?.id, cartIds]);
+  }, [user?.id, cartIds, foodCartIds]);
 
   function startNewAddress() {
     setEditingAddress(null);
@@ -162,7 +174,7 @@ export default function CheckoutPage() {
   async function placeOrder(e) {
     e.preventDefault();
     if (busy || loading) return;
-    if (cartIds.length === 0 || items.length !== cartIds.length || items.some((i) => !i.coffees)) {
+    if ((cartIds.length + foodCartIds.length) === 0 || items.length !== (cartIds.length + foodCartIds.length) || items.some((i) => !i.valid)) {
       return Swal.fire("Periksa keranjang", "Ada produk yang berubah. Kembali ke keranjang dan pilih ulang.", "warning");
     }
     if (fulfillment === "delivery" && !addressId) {
@@ -179,7 +191,8 @@ export default function CheckoutPage() {
 
     setBusy(true);
     try {
-      const { data: orderId, error } = await supabase.rpc("kopi_place_order", {
+      const { data: orderId, error } = await supabase.rpc("kopi_place_order_mixed", {
+        p_food_cart_ids: foodCartIds,
         p_cart_ids: cartIds,
         p_fulfillment_method: fulfillment,
         p_payment_method: payment,
@@ -188,6 +201,7 @@ export default function CheckoutPage() {
       });
       if (error) throw error;
       window.dispatchEvent(new Event("coffeecart:updated"));
+      window.dispatchEvent(new Event("foodcart:updated"));
       await Swal.fire({
         icon: "success", title: `Pesanan #${orderId} dibuat`,
         text: payment === "bank_transfer"
@@ -206,7 +220,7 @@ export default function CheckoutPage() {
       <div className="max-w-5xl mx-auto">
         <div className="flex items-center justify-between gap-3 mb-7">
           <div>
-            <p className="text-xs font-semibold tracking-[0.2em] uppercase text-[#a47c4c] dark:text-[#c9aa84]">Kopi Habitat / Checkout</p>
+            <p className="text-xs font-semibold tracking-[0.2em] uppercase text-[#a47c4c] dark:text-[#c9aa84]">NewLight / Checkout</p>
             <h1 className="text-3xl font-bold mt-2">Konfirmasi & Pembayaran</h1>
             <p className="text-sm mt-2 text-gray-500 dark:text-gray-400">Periksa menu, pilih pengambilan, dan metode pembayaran.</p>
           </div>
@@ -215,7 +229,7 @@ export default function CheckoutPage() {
 
         {loading && <div className={panelClass}>Memuat pesanan dan alamat...</div>}
         {!loading && loadError && <div className="rounded-xl bg-red-50 text-red-700 p-4 mb-5">{loadError}</div>}
-        {!loading && (cartIds.length === 0 || items.length !== cartIds.length || items.some((item) => !item.coffees)) && (
+        {!loading && ((cartIds.length + foodCartIds.length) === 0 || items.length !== (cartIds.length + foodCartIds.length) || items.some((item) => !item.valid)) && (
           <div className={panelClass}>
             <p className="font-semibold">Pilihan produk tidak lengkap atau keranjang sudah berubah.</p>
             <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">Pilih ulang produk dari halaman Cart, lalu klik Lanjut ke Pembayaran.</p>
@@ -223,20 +237,20 @@ export default function CheckoutPage() {
           </div>
         )}
 
-        {!loading && !loadError && items.length > 0 && items.length === cartIds.length && items.every((i) => i.coffees) && (
+        {!loading && !loadError && items.length > 0 && items.length === (cartIds.length + foodCartIds.length) && items.every((i) => i.valid) && (
           <form onSubmit={placeOrder} className="grid lg:grid-cols-[1.35fr_1fr] gap-5 items-start">
             <div className="space-y-5">
               <section className={panelClass}>
                 <h2 className="text-lg font-bold mb-4">1. Konfirmasi menu</h2>
                 <div className="space-y-4">
                   {items.map((item) => (
-                    <div key={item.id} className="flex items-center gap-4 border-b last:border-0 border-gray-200 dark:border-white/10 pb-4 last:pb-0">
-                      <img src={getImageUrl(item.coffees.images)} alt={item.coffees.coffee_name} className="w-16 h-16 rounded-xl bg-[#f5f2ee] object-contain shrink-0" />
+                    <div key={`${item.type}:${item.id}`} className="flex items-center gap-4 border-b last:border-0 border-gray-200 dark:border-white/10 pb-4 last:pb-0">
+                      <img src={item.images ? getImageUrl(item.images) : "/images/profile.png"} alt={item.name} className="w-16 h-16 rounded-xl bg-[#f5f2ee] object-contain shrink-0" />
                       <div className="min-w-0 flex-1">
-                        <p className="font-semibold text-sm">{item.coffees.coffee_name}</p>
-                        <p className="text-xs mt-1 text-gray-500 dark:text-gray-400">{item.cart_total} × {toRupiah(item.coffees.coffee_price)}</p>
+                        <p className="font-semibold text-sm">{item.name} ({item.type === "food" ? "Makanan" : "Kopi"})</p>
+                        <p className="text-xs mt-1 text-gray-500 dark:text-gray-400">{item.cart_total} × {toRupiah(item.price)}</p>
                       </div>
-                      <p className="text-sm font-bold whitespace-nowrap">{toRupiah(item.cart_total * item.coffees.coffee_price)}</p>
+                      <p className="text-sm font-bold whitespace-nowrap">{toRupiah(item.cart_total * item.price)}</p>
                     </div>
                   ))}
                 </div>
@@ -319,7 +333,7 @@ export default function CheckoutPage() {
             <aside className={`${panelClass} lg:sticky lg:top-5`}>
               <h2 className="text-lg font-bold mb-5">Ringkasan pembayaran</h2>
               <div className="flex justify-between text-sm mb-3"><span className="text-gray-500 dark:text-gray-400">Jumlah produk</span><span>{qty} item</span></div>
-              <div className="flex justify-between text-sm mb-3"><span className="text-gray-500 dark:text-gray-400">Subtotal kopi</span><span>{toRupiah(total)}</span></div>
+              <div className="flex justify-between text-sm mb-3"><span className="text-gray-500 dark:text-gray-400">Subtotal produk</span><span>{toRupiah(total)}</span></div>
               <div className="flex justify-between text-sm mb-4"><span className="text-gray-500 dark:text-gray-400">Pengambilan</span><span>{fulfillment === "pickup" ? "Pickup" : "Antar"}</span></div>
               <div className="flex justify-between text-sm mb-4"><span className="text-gray-500 dark:text-gray-400">Ongkos antar</span><span>{toRupiah(deliveryFee)}{fulfillment === "delivery" ? " / pengantaran" : ""}</span></div>
               <div className="flex justify-between items-center font-bold border-t border-gray-200 dark:border-white/10 pt-4"><span>Total bayar</span><span className="text-xl">{toRupiah(grandTotal)}</span></div>

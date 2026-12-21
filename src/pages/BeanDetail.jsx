@@ -77,12 +77,6 @@ export default function BeanDetail() {
           transition-colors duration-300 ease-in-out
         "
       >
-        {/* LOADING */}
-        {loading && (
-          <p className="text-center text-gray-600 dark:text-gray-300 transition-colors duration-300 ease-in-out">
-            Memuat detail biji kopi...
-          </p>
-        )}
 
         {/* ERROR */}
         {!loading && !bean && (
@@ -151,7 +145,7 @@ export default function BeanDetail() {
                     transition-colors duration-300 ease-in-out
                   "
                 >
-                  Kopi Habitat / Coffee Beans
+                  NewLight / Coffee Beans
                 </p>
 
                 {/* NAMA PRODUK */}
@@ -296,7 +290,7 @@ export default function BeanDetail() {
                       "
                     >
                       Pembelian biji kopi dilakukan langsung
-                      di outlet Kopi Habitat.
+                      di outlet NewLight.
                     </p>
                   </div>
                 </div>
